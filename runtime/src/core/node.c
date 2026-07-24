@@ -1,19 +1,14 @@
-#include <cb_runtime/components/sprite.h>
-#include <cb_runtime/components/transform.h>
-#include <cb_runtime/components/component.h>
 #include <cb_runtime/core/node.h>
 
 #include <stdlib.h>
 #include <string.h>
 
-Node *node_new(NodeHandle parent, const char *name) {
-  Node *node = malloc(sizeof(Node));
+Node *node_new(Node *parent, const char *name) {
+  Node *node = calloc(1, sizeof(Node));
   node->parent = parent;
   node->name = strdup(name);
-
-  node->childrens = array_list_new(32, sizeof(NodeHandle));
-  node->components = array_list_new(32, sizeof(Component));
-
+  node->childrens = array_list_new_ptr(32);
+  
   return node;
 }
 
@@ -22,34 +17,49 @@ void node_destroy(Node *node) {
     Node *current = array_list_at(node->childrens, i);
     node_destroy(current);
   }
-
-  array_list_destroy(node->childrens);
-  array_list_destroy(node->components);
+  
   free(node->name);
+  array_list_destroy(node->childrens);
+
+  if (node->transform != NULL) free(node->transform);
+  if (node->sprite != NULL) free(node->sprite);
+  if (node->collider != NULL) free(node->collider);
+
   free(node);
 }
 
-void node_push_children(Node *node, NodeHandle children) {
-  array_list_push(node->childrens, &children);
-}
-
-void node_push_component(Node *node, Component component) {
-  array_list_push(node->components, &component);
-}
-
-ComponentHandle node_find_component(Node *node, ComponentKind kind) {
-  ArrayListSingleParamComparatorFn comparator;
-  switch (kind) {
-  case COMPONENT_SPRITE:
-    comparator = sprite_component_kind_comparator;
-    break;
-  case COMPONENT_TRANSFORM:
-    comparator = transform_component_kind_comparator;
-    break;
-  default:
-    return CB_INVALID_HANDLE;
+void node_set_transform(Node *node, Transform transform) {
+  if (node->transform == NULL) {
+    node->transform = malloc(sizeof(Transform));
   }
 
-  Component *component = array_list_find(node->components, comparator);
-  return component == NULL ? CB_INVALID_HANDLE : component->handle;
+  *node->transform = transform;
+}
+
+void node_set_sprite(Node *node, Sprite sprite) {
+  if (node->sprite == NULL) {
+    node->sprite = malloc(sizeof(Sprite));
+  }
+
+  *node->sprite = sprite;
+}
+
+void node_set_script(Node *node, Script script) {
+  if (node->script == NULL) {
+    node->script = malloc(sizeof(Script));
+  }
+
+  *node->script = script;
+}
+
+void node_set_collider(Node *node, Collider collider) {
+  if (node->collider == NULL) {
+    node->collider = malloc(sizeof(Collider));
+  }
+
+  *node->collider = collider;
+}
+
+void node_push_children(Node *node, Node* children) {
+  array_list_push_ptr(node->childrens, children);
 }

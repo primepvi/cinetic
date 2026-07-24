@@ -3,26 +3,32 @@
 
 #include <cb_engine/core/array_list.h>
 #include <cb_engine/types.h>
-#include <cb_runtime/components/component.h>
 
-typedef i32 NodeHandle;
+#include <cb_runtime/components/collider.h>
+#include <cb_runtime/components/script.h>
+#include <cb_runtime/components/sprite.h>
+#include <cb_runtime/components/transform.h>
 
 typedef struct Node {
-  char *name;
+  CB_WEAK struct Node *parent;
+  
+  CB_OWNED char *name;
+  CB_OWNED ArrayList *childrens;
 
-  NodeHandle parent;
-
-  ArrayList *childrens;
-  ArrayList *components;
+  CB_OWNED Transform *transform;
+  CB_OWNED Sprite *sprite;
+  CB_OWNED Script *script;
+  CB_OWNED Collider *collider;
 } Node;
 
-
-Node *node_new(NodeHandle parent, const char *name);
+Node *node_new(Node *parent, const char *name);
 void node_destroy(Node *node);
 
-void node_push_children(Node *node, NodeHandle children);
-void node_push_component(Node *node, Component component);
+void node_set_transform(Node *node, Transform transform);
+void node_set_sprite(Node *node, Sprite sprite);
+void node_set_script(Node *node, Script script);
+void node_set_collider(Node *node, Collider collider);
 
-ComponentHandle node_find_component(Node *node, ComponentKind kind);
+void node_push_children(Node *node, Node *children);
 
 #endif
