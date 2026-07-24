@@ -9,6 +9,5 @@ typedef struct {
 } Transform;
 
 CB_API Transform transform_create(Vec2 position, Vec2 scale);
-b8 transform_component_kind_comparator(void *current);
 
 #endif

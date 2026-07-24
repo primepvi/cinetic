@@ -1,5 +1,6 @@
 #include <cb_engine/core/logger.h>
 #include <cb_runtime/components/script.h>
+
 #include <lauxlib.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +26,3 @@ void script_destroy(Script *script, lua_State *lua_vm) {
   luaL_unref(lua_vm, LUA_REGISTRYINDEX, script->ref);
   free(script->path);
 }
-
-b8 script_component_kind_comparator(void *current) {
-  return ((Component*)current)->kind == COMPONENT_SCRIPT;
-};

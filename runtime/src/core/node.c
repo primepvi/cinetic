@@ -1,3 +1,4 @@
+#include <cb_runtime/core/runtime.h>
 #include <cb_runtime/core/node.h>
 
 #include <stdlib.h>
@@ -8,7 +9,7 @@ Node *node_new(Node *parent, const char *name) {
   node->parent = parent;
   node->name = strdup(name);
   node->childrens = array_list_new_ptr(32);
-  
+
   return node;
 }
 
@@ -17,13 +18,18 @@ void node_destroy(Node *node) {
     Node *current = array_list_at(node->childrens, i);
     node_destroy(current);
   }
-  
+
   free(node->name);
   array_list_destroy(node->childrens);
 
-  if (node->transform != NULL) free(node->transform);
-  if (node->sprite != NULL) free(node->sprite);
-  if (node->collider != NULL) free(node->collider);
+  if (node->transform != NULL)
+    free(node->transform);
+  if (node->sprite != NULL)
+    free(node->sprite);
+  if (node->collider != NULL)
+    free(node->collider);
+  if (node->script != NULL)
+    script_destroy(node->script, runtime_get_luavm());
 
   free(node);
 }
@@ -60,6 +66,6 @@ void node_set_collider(Node *node, Collider collider) {
   *node->collider = collider;
 }
 
-void node_push_children(Node *node, Node* children) {
+void node_push_children(Node *node, Node *children) {
   array_list_push_ptr(node->childrens, children);
 }
