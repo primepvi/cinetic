@@ -184,7 +184,7 @@ void scene_update(Scene *scene) {
 
     lua_newtable(L);
     lua_push_node(L, node);
-    lua_setfield(L, -2, "Node");
+    lua_setfield(L, -2, "node");
     lua_pushnumber(L, application_delta_time(app));
 
     if (lua_pcall(L, 2, 0, 0) != LUA_OK) {
@@ -234,7 +234,7 @@ void scene_physics_update(Scene *scene) {
 
         lua_newtable(L);
         lua_push_node(L, a_node);
-        lua_setfield(L, -2, "Node");
+        lua_setfield(L, -2, "node");
 
         // other param in OnCollide
         lua_push_node(L, b_node);
@@ -262,7 +262,7 @@ void scene_physics_update(Scene *scene) {
 
         lua_newtable(L);
         lua_push_node(L, b_node);
-        lua_setfield(L, -2, "Node");
+        lua_setfield(L, -2, "node");
 
         // other param in OnCollide
         lua_push_node(L, a_node);

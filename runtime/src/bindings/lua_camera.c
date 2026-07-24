@@ -7,22 +7,81 @@
 #include <lauxlib.h>
 #include <string.h>
 
+static i32 lua_camera_get_position(lua_State *L) {
+  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
+  lua_push_vec2(L, camera->position);
+
+  return 1;
+}
+
+static i32 lua_camera_set_position(lua_State *L) {
+  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
+  LuaVec2 *position = luaL_checkudata(L, 2, "Vec2");
+  camera_set_position(camera, *position->ptr);
+
+  return 0;
+}
+
+static i32 lua_camera_get_viewport(lua_State *L) {
+  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
+  lua_push_vec2(L, camera->viewport);
+
+  return 1;
+}
+
+static i32 lua_camera_set_viewport(lua_State *L) {
+  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
+  LuaVec2 *viewport = luaL_checkudata(L, 2, "Vec2");
+  camera_set_viewport(camera, *viewport->ptr);
+
+  return 0;
+}
+
+static i32 lua_camera_get_zoom(lua_State *L) {
+  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
+  lua_pushnumber(L, camera->zoom);
+
+  return 1;
+}
+
+static i32 lua_camera_set_zoom(lua_State *L) {
+  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
+  f32 zoom = luaL_checknumber(L, 2);
+  camera_set_zoom(camera, zoom);
+
+  return 1;
+}
+
 static i32 lua_camera_index(lua_State *L) {
   const char *key = luaL_checkstring(L, 2);
-  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
 
-  if (strcmp(key, "position") == 0) {
-    lua_push_vec2_ptr(L, &camera->position);
+  if (strcmp(key, "GetPosition") == 0) {
+    lua_pushcfunction(L, lua_camera_get_position);
     return 1;
   }
 
-  if (strcmp(key, "viewport") == 0) {
-    lua_push_vec2_ptr(L, &camera->viewport);
+  if (strcmp(key, "SetPosition") == 0) {
+    lua_pushcfunction(L, lua_camera_set_position);
     return 1;
   }
 
-  if (strcmp(key, "zoom") == 0) {
-    lua_pushnumber(L, camera->zoom);
+  if (strcmp(key, "GetViewport") == 0) {
+    lua_pushcfunction(L, lua_camera_get_viewport);
+    return 1;
+  }
+
+  if (strcmp(key, "SetViewport") == 0) {
+    lua_pushcfunction(L, lua_camera_set_viewport);
+    return 1;
+  }
+
+  if (strcmp(key, "GetZoom") == 0) {
+    lua_pushcfunction(L, lua_camera_get_zoom);
+    return 1;
+  }
+
+  if (strcmp(key, "SetZoom") == 0) {
+    lua_pushcfunction(L, lua_camera_set_zoom);
     return 1;
   }
 
@@ -30,21 +89,9 @@ static i32 lua_camera_index(lua_State *L) {
 }
 
 static i32 lua_camera_new_index(lua_State *L) {
-  Camera *camera = *(Camera **)luaL_checkudata(L, 1, "Camera");
-  const char *key = luaL_checkstring(L, 2);
-
-  if (strcmp(key, "position") == 0) {
-    LuaVec2 *position = luaL_checkudata(L, 3, "Vec2");
-    camera_set_position(camera, *position->ptr);
-  } else if (strcmp(key, "viewport") == 0) {
-    LuaVec2 *viewport = luaL_checkudata(L, 3, "Vec2");
-    camera_set_viewport(camera, *viewport->ptr);
-  } else if (strcmp(key, "zoom") == 0) {
-    f32 zoom = luaL_checknumber(L, 3);
-    camera->zoom = zoom;
-  }
-
-  return 0;
+  luaL_checkstring(L, 2);
+  return luaL_error(
+      L, "Camera properties is read only use camera methods instead.");
 }
 
 void lua_push_camera(lua_State *L, Camera *camera) {

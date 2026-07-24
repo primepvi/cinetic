@@ -4,17 +4,48 @@
 #include <lauxlib.h>
 #include <string.h>
 
-static i32 lua_transform_index(lua_State *L) {
+static i32 lua_transform_get_position(lua_State *L) {
   Transform *transform = *(Transform **)luaL_checkudata(L, 1, "Transform");
+  lua_push_vec2(L, transform->position);
+
+  return 1;
+}
+
+static i32 lua_transform_set_position(lua_State *L) {
+  Transform *transform = *(Transform **)luaL_checkudata(L, 1, "Transform");
+  LuaVec2 *position = luaL_checkudata(L, 2, "Vec2");
+
+  transform->previous_position = transform->position;
+  transform->position = *position->ptr;
+
+  return 0;
+}
+
+static i32 lua_transform_translate(lua_State *L) {
+  Transform *transform = *(Transform **)luaL_checkudata(L, 1, "Transform");
+  LuaVec2 *delta = luaL_checkudata(L, 2, "Vec2");
+
+  transform->previous_position = transform->position;
+  transform->position = vec2_add(transform->position, *delta->ptr);
+
+  return 0;
+}
+
+static i32 lua_transform_index(lua_State *L) {
   const char *key = luaL_checkstring(L, 2);
 
-  if (strcmp(key, "position") == 0) {
-    lua_push_vec2_ptr(L, &transform->position);
+  if (strcmp(key, "GetPosition") == 0) {
+    lua_pushcfunction(L, lua_transform_get_position);
     return 1;
   }
 
-  if (strcmp(key, "scale") == 0) {
-    lua_push_vec2_ptr(L, &transform->scale);
+  if (strcmp(key, "SetPosition") == 0) {
+    lua_pushcfunction(L, lua_transform_set_position);
+    return 1;
+  }
+
+  if (strcmp(key, "Translate") == 0) {
+    lua_pushcfunction(L, lua_transform_translate);
     return 1;
   }
 
@@ -22,18 +53,8 @@ static i32 lua_transform_index(lua_State *L) {
 }
 
 static i32 lua_transform_new_index(lua_State *L) {
-  Transform *transform = *(Transform **)luaL_checkudata(L, 1, "Transform");
-  const char *key = luaL_checkstring(L, 2);
-  Vec2 **value = luaL_checkudata(L, 3, "Vec2");
-
-  if (strcmp(key, "position") == 0) {
-    transform->previous_position = transform->position;
-    transform->position = **value;
-  } else if (strcmp(key, "scale") == 0) {
-    transform->scale = **value;
-  }
-
-  return 0;
+  luaL_checkstring(L, 2);
+  return luaL_error(L, "Transform properties is read only use transform methods instead.");
 }
 
 void lua_push_transform(lua_State *L, Transform *transform) {
@@ -41,7 +62,7 @@ void lua_push_transform(lua_State *L, Transform *transform) {
     lua_pushnil(L);
     return;
   }
-  
+
   Transform **transform_data = lua_newuserdatauv(L, sizeof(Transform *), 0);
   *transform_data = transform;
 
