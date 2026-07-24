@@ -13,6 +13,10 @@ ArrayList *array_list_new(u32 buf_capacity, u32 element_size) {
   return array;
 }
 
+ArrayList *array_list_new_ptr(u32 buf_capacity) {
+  return array_list_new(buf_capacity, sizeof(void *));
+}
+
 void array_list_destroy(ArrayList *array) {
   free(array->buf);
   free(array);
@@ -29,6 +33,10 @@ u32 array_list_push(ArrayList *array, void *element) {
 
   // return element index
   return array->buf_length - 1;
+}
+
+u32 array_list_push_ptr(ArrayList *array, void *ptr) {
+  return array_list_push(array, &ptr);
 }
 
 b8 array_list_replace(ArrayList *array, u32 index, void *element) {
@@ -56,6 +64,11 @@ void *array_list_at(ArrayList *array, u32 index) {
   }
 
   return (u8 *)array->buf + index * array->element_size;
+}
+
+void *array_list_at_ptr(ArrayList *array, u32 index) {
+  void **ptr = array_list_at(array, index);
+  return ptr == NULL ? NULL : *ptr;
 }
 
 i32 array_list_find_index(ArrayList *array,

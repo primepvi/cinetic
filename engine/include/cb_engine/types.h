@@ -25,6 +25,10 @@ typedef int b32;
 #define true 1
 #define false 0
 
+// defining pointers anotations
+#define CB_WEAK
+#define CB_OWNED
+
 // asserting types size.
 _Static_assert(sizeof(u8) == 1, "Type u8 size must be 1 byte.");
 _Static_assert(sizeof(u16) == 2, "Type u16 size must be 2 bytes.");
