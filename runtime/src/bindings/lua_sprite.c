@@ -29,6 +29,11 @@ static i32 lua_sprite_new_index(lua_State *L) {
 }
 
 void lua_push_sprite(lua_State *L, Sprite *sprite) {
+  if (sprite == NULL) {
+    lua_pushnil(L);
+    return;
+  }
+  
   Sprite **sprite_data = lua_newuserdatauv(L, sizeof(Sprite *), 0);
   *sprite_data = sprite;
 

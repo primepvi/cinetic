@@ -30,5 +30,6 @@ void node_set_script(Node *node, Script script);
 void node_set_collider(Node *node, Collider collider);
 
 void node_push_children(Node *node, Node *children);
+Node *node_find_child(Node *parent, const char *name);
 
 #endif

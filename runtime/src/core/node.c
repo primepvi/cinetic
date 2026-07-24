@@ -69,3 +69,27 @@ void node_set_collider(Node *node, Collider collider) {
 void node_push_children(Node *node, Node *children) {
   array_list_push_ptr(node->childrens, children);
 }
+
+Node *node_find_child(Node *parent, const char *name) {
+  Node *result = NULL;
+  
+  for (u32 i = 0; array_list_length(parent->childrens); i++) {
+
+    Node *current = array_list_at(parent->childrens, i);
+    if (current == NULL)
+      continue;
+
+    if (strcmp(current->name, name) == 0) {
+      result = current;
+      break;
+    }
+
+    Node *current_child = node_find_child(current, name);
+    if (current_child != NULL && strcmp(current_child->name, name) == 0) {
+      result = current_child;
+      break;
+    }
+  }
+
+  return result;
+}

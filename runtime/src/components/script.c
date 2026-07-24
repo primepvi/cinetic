@@ -25,4 +25,5 @@ Script script_new(const char *path, lua_State *lua_vm) {
 void script_destroy(Script *script, lua_State *lua_vm) {
   luaL_unref(lua_vm, LUA_REGISTRYINDEX, script->ref);
   free(script->path);
+  free(script);
 }

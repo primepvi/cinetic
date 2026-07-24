@@ -27,10 +27,9 @@ void runtime_run(void) {
   Camera *camera = scene_get_camera(_state.scene);
   camera_set_viewport(camera, VEC2(platform->width, platform->height));
 
-  ArrayList *renderables = scene_make_renderables(_state.scene);
-  scene_update(_state.scene, renderables);
-  scene_physics_update(_state.scene, renderables);
-  scene_draw(_state.scene, application_get_renderer(_state.app), renderables);
+  scene_update(_state.scene);
+  scene_physics_update(_state.scene);
+  scene_draw(_state.scene, application_get_renderer(_state.app));
 }
 
 Assets *runtime_get_assets(void) { return _state.assets; }

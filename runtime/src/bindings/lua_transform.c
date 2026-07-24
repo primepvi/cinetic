@@ -37,6 +37,11 @@ static i32 lua_transform_new_index(lua_State *L) {
 }
 
 void lua_push_transform(lua_State *L, Transform *transform) {
+  if (transform == NULL) {
+    lua_pushnil(L);
+    return;
+  }
+  
   Transform **transform_data = lua_newuserdatauv(L, sizeof(Transform *), 0);
   *transform_data = transform;
 
