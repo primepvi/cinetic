@@ -17,6 +17,7 @@ f32 vec2_angle(Vec2 vec) { return atan2f(vec.y, vec.x); }
 
 Vec2 vec2_add(Vec2 a, Vec2 b) { return VEC2(a.x + b.x, a.y + b.y); }
 Vec2 vec2_sub(Vec2 a, Vec2 b) { return VEC2(a.x - b.x, a.y - b.y); }
+b8 vec2_equals(Vec2 a, Vec2 b) { return a.x == b.x && a.y == b.y; }
 Vec2 vec2_scale(Vec2 vec, float scalar) {
   return VEC2(vec.x * scalar, vec.y * scalar);
 }
@@ -28,9 +29,7 @@ Vec2 vec2_vector_projection(Vec2 a, Vec2 b) {
 }
 
 // Projects b onto â. Assumed that a is normalized.
-f32 vec2_scalar_projection(Vec2 a, Vec2 b) {
-  return vec2_dot(a, b);
-}
+f32 vec2_scalar_projection(Vec2 a, Vec2 b) { return vec2_dot(a, b); }
 
 f32 vec2_dot(Vec2 a, Vec2 b) { return a.x * b.x + a.y * b.y; }
 f32 vec2_distance(Vec2 a, Vec2 b) {

@@ -6,14 +6,14 @@
           "transform": { "position": [100, 100], "scale": [100, 100] },
           "sprite": { "texture": "internal/1x1", "color": [0.0, 1.0, 0.0, 1.0], "flip": [false, false] },
           "script": { "path": "examples/snake/scripts/player.lua" },
-	  "collider": { "size": [100, 100], "isTrigger": false }
+	  "collider": { "size": [100, 100], "isTrigger": true }
       },
       {
           "name": "Apple",
-          "transform": { "position": [50, 50], "scale": [25, 25] },
+          "transform": { "position": [500, 500], "scale": [25, 25] },
           "sprite": { "texture": "internal/1x1", "color": [1.0, 0.0, 0.0, 1.0], "flip": [false, false] },
           "script": { "path": "examples/snake/scripts/apple.lua" },
-	  "collider": { "size": [25, 25], "isTrigger": false }
+	  "collider": { "size": [25, 25], "isTrigger": true }
       }
     ]
 }

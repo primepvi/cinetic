@@ -200,31 +200,56 @@ void scene_update(Scene *scene) {
 
 void scene_physics_update(Scene *scene) {
   for (u32 i = 0; i < array_list_length(scene->nodes); i++) {
-    Node *a_node = array_list_at(scene->nodes, i);
-    if (a_node == NULL || a_node->transform == NULL || a_node->collider == NULL)
+    Node *curr = array_list_at(scene->nodes, i);
+    if (curr == NULL || curr->transform == NULL || curr->collider == NULL)
       continue;
 
-    Rect a_bounds =
-        collider_world_bounds(a_node->collider, a_node->transform->position);
-
     for (u32 j = i + 1; j < array_list_length(scene->nodes); j++) {
-      if (j == i)
+      Node *other = array_list_at(scene->nodes, j);
+      if (other == NULL || other->transform == NULL || other->collider == NULL)
         continue;
 
-      Node *b_node = array_list_at(scene->nodes, j);
-      if (b_node == NULL || b_node->transform == NULL ||
-          b_node->collider == NULL)
+      Rect curr_bounds =
+          collider_world_bounds(curr->collider, curr->transform->position);
+      Rect other_bounds =
+          collider_world_bounds(other->collider, other->transform->position);
+
+      if (!rect_intersects(curr_bounds, other_bounds))
         continue;
 
-      Rect b_bounds =
-          collider_world_bounds(b_node->collider, b_node->transform->position);
+      Rect prev_bounds = collider_world_bounds(
+          curr->collider, curr->transform->previous_position);
 
-      b8 collides = rect_intersects(a_bounds, b_bounds);
+      if (curr->collider->is_trigger && other->collider->is_trigger) {
+        // prev in left
+        if (rect_right(prev_bounds) <= rect_left(other_bounds)) {
+          curr->transform->position.x -=
+              rect_right(curr_bounds) - rect_left(other_bounds);
+          // prev in right
+        } else if (rect_left(prev_bounds) >= rect_right(other_bounds)) {
+          curr->transform->position.x +=
+              rect_right(other_bounds) - rect_left(curr_bounds);
+        }
 
-      // running colision trigger in node "a"
-      if (collides && a_node->script != NULL) {
+        // prev in top
+        if (rect_bottom(prev_bounds) >= rect_top(other_bounds)) {
+          curr->transform->position.y +=
+              rect_top(other_bounds) - rect_bottom(curr_bounds);
+
+          // prev in bottom
+        } else if (rect_top(prev_bounds) <= rect_bottom(other_bounds)) {
+          curr->transform->position.y -=
+              rect_top(curr_bounds) - rect_bottom(other_bounds);
+        }
+
+        curr_bounds =
+            collider_world_bounds(curr->collider, curr->transform->position);
+      }
+
+      // running colision event in node "a"
+      if (curr->script != NULL) {
         lua_State *L = runtime_get_luavm();
-        lua_rawgeti(L, LUA_REGISTRYINDEX, a_node->script->ref);
+        lua_rawgeti(L, LUA_REGISTRYINDEX, curr->script->ref);
         lua_getfield(L, -1, "OnCollide");
 
         if (!lua_isfunction(L, -1)) {
@@ -233,26 +258,26 @@ void scene_physics_update(Scene *scene) {
         }
 
         lua_newtable(L);
-        lua_push_node(L, a_node);
+        lua_push_node(L, curr);
         lua_setfield(L, -2, "node");
 
         // other param in OnCollide
-        lua_push_node(L, b_node);
+        lua_push_node(L, curr);
 
         if (lua_pcall(L, 2, 0, 0) != LUA_OK) {
           const char *error = lua_tostring(L, -1);
           CB_ERROR("Lua Error\n Script Path: %s\n Error: %s",
-                   a_node->script->path, error);
+                   curr->script->path, error);
           lua_pop(L, 1);
         }
 
         lua_pop(L, 1);
       }
 
-      // running colision trigger in node "b"
-      if (collides && b_node->script != NULL) {
+      // running colision event in node "b"
+      if (other->script != NULL) {
         lua_State *L = runtime_get_luavm();
-        lua_rawgeti(L, LUA_REGISTRYINDEX, b_node->script->ref);
+        lua_rawgeti(L, LUA_REGISTRYINDEX, other->script->ref);
         lua_getfield(L, -1, "OnCollide");
 
         if (!lua_isfunction(L, -1)) {
@@ -261,16 +286,16 @@ void scene_physics_update(Scene *scene) {
         }
 
         lua_newtable(L);
-        lua_push_node(L, b_node);
+        lua_push_node(L, other);
         lua_setfield(L, -2, "node");
 
         // other param in OnCollide
-        lua_push_node(L, a_node);
+        lua_push_node(L, other);
 
         if (lua_pcall(L, 2, 0, 0) != LUA_OK) {
           const char *error = lua_tostring(L, -1);
           CB_ERROR("Lua Error\n Script Path: %s\n Error: %s",
-                   b_node->script->path, error);
+                   other->script->path, error);
           lua_pop(L, 1);
         }
 

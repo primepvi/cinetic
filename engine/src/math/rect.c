@@ -1,5 +1,9 @@
 #include <cb_engine/math/rect.h>
 
+Rect rect_from_axis(f32 left, f32 right, f32 top, f32 bottom) {
+  return RECT(left, top, right - left, top - bottom);
+}
+
 b8 rect_contains(Rect rect, Vec2 point) {
   f32 left = rect.position.x;
   f32 right = rect.position.x + rect.size.x;
@@ -26,3 +30,8 @@ b8 rect_intersects(Rect a, Rect b) {
   return a_right >= b_left && a_left <= b_right && a_top >= b_bottom &&
          a_bottom <= b_top;
 }
+
+f32 rect_left(Rect rect) { return rect.position.x; }
+f32 rect_right(Rect rect) { return rect.position.x + rect.size.x; }
+f32 rect_top(Rect rect) { return rect.position.y; }
+f32 rect_bottom(Rect rect) { return rect.position.y - rect.size.y; }

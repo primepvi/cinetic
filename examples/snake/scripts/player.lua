@@ -26,8 +26,8 @@ function Player:OnCollide(other)
       return
    end
    
-   other.sprite:SetColor(Color.FromRGB(math.random(), math.random(), math.random()))
-   other.transform:SetPosition(Vec2.new(math.random(0, 1000), math.random(0, 1000)))
+   -- other.sprite:SetColor(Color.FromRGB(math.random(), math.random(), math.random()))
+   -- other.transform:SetPosition(Vec2.new(math.random(0, 1000), math.random(0, 1000)))
 end
 
 return Player
